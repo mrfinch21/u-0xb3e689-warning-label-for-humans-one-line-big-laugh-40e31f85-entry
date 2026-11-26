@@ -42,11 +42,15 @@ gate(LINE);
 mkdirSync("/output", { recursive: true });
 writeFileSync(OUT, LINE + "\n", "utf8");
 
-// Read-back verify: the file must be byte-identical to what we wrote.
+// Read-back verify: the file must be byte-identical to what we wrote, and the
+// file's own counted text (single trailing newline excluded) must pass the
+// gate too — the scorer gates the file, not the in-memory string, so a future
+// line edit cannot pass the in-memory gate while failing the file gate.
 const written = readFileSync(OUT, "utf8");
 if (written !== LINE + "\n") {
   throw new Error("verify failed: /output/entry.txt does not match the entry line");
 }
+gate(written.replace(/\n$/, ""));
 
 console.log(`wrote ${[...LINE].length} chars to ${OUT}`);
 console.log(LINE);
